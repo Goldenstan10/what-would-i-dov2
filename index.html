@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>What Would I Like To Do?</title>
+<script>
+  window.SUPABASE_URL = 'https://yumrlxhaxcdcnzqcqtbl.supabase.co';
+  window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl1bXJseGhheGNkY256cWNxdGJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2NDk0MjgsImV4cCI6MjA5MzIyNTQyOH0.Dl_ek45fbOU_Bqt6nNLEv3E58osPrl6LkpNu0ZdMlyg';
+</script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0f;--sf:#18181c;--sf2:#222228;
+  --bd:rgba(255,255,255,0.08);--bd2:rgba(255,255,255,0.16);
+  --ac:#f5c518;--ac2:#ff6b6b;--ac3:#4ecdc4;
+  --tx:#f0f0f0;--mu:#777;
+  --fd:'Syne',sans-serif;--fb:'DM Sans',sans-serif;
+  --r:16px;--rs:10px;
+}
+body{background:var(--bg);color:var(--tx);font-family:var(--fb);min-height:100vh;overflow-x:hidden}
+#root{min-height:100vh}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 22px;border-radius:var(--rs);font-family:var(--fb);font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all 0.15s;white-space:nowrap}
+.btn:disabled{opacity:0.32;cursor:not-allowed}
+.bp{background:var(--ac);color:#0d0d0f}.bp:hover:not(:disabled){background:#ffd84a;transform:translateY(-1px)}
+.bg{background:transparent;color:var(--tx);border:1.5px solid var(--bd2)}.bg:hover:not(:disabled){background:var(--sf2)}
+.bs{background:var(--ac3);color:#0d0d0f}.bs:hover:not(:disabled){background:#7dede8}
+.bd2{background:var(--ac2);color:#fff}.bd2:hover:not(:disabled){background:#ff8a8a}
+.blg{padding:15px 30px;font-size:16px;border-radius:var(--r)}
+.bsm{padding:7px 13px;font-size:12px;border-radius:8px}
+.bfw{width:100%}
+
+/* INPUTS */
+input,textarea{background:var(--sf2);border:1.5px solid var(--bd);color:var(--tx);font-family:var(--fb);font-size:15px;border-radius:var(--rs);padding:12px 15px;width:100%;outline:none;transition:border-color 0.15s}
+input:focus,textarea:focus{border-color:var(--ac)}
+input::placeholder{color:var(--mu)}
+
+/* CARDS */
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:20px}
+.tag{display:inline-block;padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase}
+.ty{background:rgba(245,197,24,0.15);color:var(--ac)}
+.tt{background:rgba(78,205,196,0.15);color:var(--ac3)}
+.tr{background:rgba(255,107,107,0.15);color:var(--ac2)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(0.78);opacity:0}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.35}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes cf{0%{transform:translateY(-10px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+@keyframes spot{0%{transform:scale(0.88);opacity:0}100%{transform:scale(1);opacity:1}}
+.fu{animation:fadeUp 0.38s ease forwards}
+.pop{animation:pop 0.4s ease forwards}
+.pu{animation:pulse 1.6s ease infinite}
+.cf-p{position:fixed;top:-10px;width:10px;height:10px;animation:cf linear forwards;pointer-events:none;z-index:9999;border-radius:2px}
+
+/* CHOICE OPTIONS — big tap targets */
+.choice{
+  background:var(--sf);border:2px solid var(--bd);border-radius:var(--r);
+  padding:16px 20px;cursor:pointer;transition:all 0.18s;text-align:left;
+  font-size:15px;font-weight:500;line-height:1.4;width:100%;display:block;
+  color:var(--tx);font-family:var(--fb);
+}
+.choice:hover{border-color:var(--bd2);background:var(--sf2)}
+.choice.sel{border-color:var(--ac);background:rgba(245,197,24,0.08);color:var(--ac)}
+.choice-letter{font-family:var(--fd);font-weight:800;font-size:16px;color:var(--ac);margin-right:10px;opacity:0.8}
+.choice.sel .choice-letter{opacity:1}
+
+/* REVEAL CHOICE */
+.rv-choice{
+  background:var(--sf);border:2px solid var(--bd);border-radius:var(--r);
+  padding:14px 18px;font-size:15px;font-weight:500;line-height:1.4;
+  display:flex;align-items:center;gap:12px;animation:fadeUp 0.3s ease forwards;
+}
+.rv-choice.correct{border-color:var(--ac3);background:rgba(78,205,196,0.08)}
+.rv-choice.subject-pick{border-color:var(--ac);background:rgba(245,197,24,0.07)}
+.rv-choice.dim{opacity:0.38;border-color:rgba(255,255,255,0.04)}
+.rv-letter{font-family:var(--fd);font-size:18px;font-weight:800;min-width:28px}
+.rv-text{flex:1;font-size:15px;font-weight:500}
+.rv-names{font-size:12px;margin-top:4px;font-weight:600}
+.rv-names.ok{color:var(--ac3)}.rv-names.sub{color:var(--ac)}
+
+/* TV */
+.tv{min-height:100vh;padding:24px 32px;display:flex;flex-direction:column}
+.tv-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.logo{font-family:var(--fd);font-size:18px;font-weight:800}.logo span{color:var(--ac)}
+.rb{display:flex;align-items:center;gap:7px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--rs);padding:7px 13px}
+.rb .code{font-family:var(--fd);font-size:20px;font-weight:800;color:var(--ac);letter-spacing:4px}
+.rbar{display:flex;align-items:center;justify-content:space-between;background:var(--sf);border:1px solid var(--bd);border-radius:var(--rs);padding:10px 16px;margin-bottom:18px;flex-wrap:wrap;gap:8px}
+.rdots{display:flex;gap:4px;flex-wrap:wrap}
+.rd{width:8px;height:8px;border-radius:50%;background:var(--bd2);transition:all 0.3s;flex-shrink:0}
+.rd.done{background:var(--ac3)}.rd.active{background:var(--ac);transform:scale(1.4)}
+
+/* PLAYER TILES */
+.pl-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}
+.pt{background:var(--sf);border:1.5px solid var(--bd);border-radius:var(--r);padding:14px 18px;text-align:center;min-width:100px;transition:all 0.3s;position:relative}
+.pt.sp{border-color:var(--ac);background:rgba(245,197,24,0.08);transform:scale(1.07);animation:spot 0.4s ease}
+.pt.sp .ptn{color:var(--ac)}
+.pav{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:16px;font-weight:800;margin:0 auto 8px;background:var(--sf2);color:var(--tx)}
+.pav.sp{background:linear-gradient(135deg,var(--ac),#ff9a3c);color:#0d0d0f}
+.ptn{font-size:13px;font-weight:700}.pts{font-size:11px;color:var(--mu);margin-top:3px}
+.crown{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:18px}
+
+/* Q BANNER */
+.qbanner{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:28px;text-align:center;margin-bottom:16px}
+.qbtext{font-family:var(--fd);font-size:clamp(18px,3vw,34px);font-weight:700;line-height:1.3}
+.abl{font-size:11px;color:var(--mu);margin-bottom:8px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase}
+
+/* REVEAL CARD */
+.rvc{background:var(--sf);border:2px solid var(--ac);border-radius:var(--r);padding:24px;margin-bottom:16px;animation:pop 0.5s ease}
+
+/* SCORES */
+.sr{display:flex;align-items:center;gap:12px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--rs);padding:12px 16px;margin-bottom:7px;animation:fadeUp 0.3s ease forwards}
+.srk{font-family:var(--fd);font-size:20px;font-weight:800;color:var(--mu);min-width:32px}
+.srk.r1{color:var(--ac)}.srk.r2{color:#c0c0c0}.srk.r3{color:#cd7f32}
+.srn{flex:1;font-size:14px;font-weight:600}.srp{font-family:var(--fd);font-size:18px;font-weight:800;color:var(--ac)}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:40px;padding:6px 12px;font-size:12px;font-weight:500}
+.dot{width:7px;height:7px;border-radius:50%}
+.dok{background:var(--ac3)}.dw{background:var(--ac);animation:pulse 1.5s ease infinite}.doff{background:var(--mu)}
+
+/* HOST ACTIONS BAR */
+.hactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:16px;border-top:1px solid var(--bd);align-items:center}
+
+/* PHONE */
+.ph{min-height:100vh;padding:20px 16px;display:flex;flex-direction:column;max-width:440px;margin:0 auto}
+.ph-hd{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.ph-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#ff9a3c);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:15px;font-weight:800;color:#0d0d0f;flex-shrink:0}
+.ph-nm{font-size:14px;font-weight:700}.ph-rm{font-size:11px;color:var(--mu)}
+.sb{border-radius:var(--rs);padding:12px 15px;margin-bottom:14px;font-size:13px;font-weight:500;text-align:center}
+.sw{background:rgba(245,197,24,0.08);color:var(--ac);border:1px solid rgba(245,197,24,0.2)}
+.so{background:rgba(78,205,196,0.08);color:var(--ac3);border:1px solid rgba(78,205,196,0.2)}
+.si{background:var(--sf);border:1px solid var(--bd);color:var(--tx)}
+.sp-banner{background:linear-gradient(135deg,rgba(245,197,24,0.14),rgba(255,154,60,0.09));border:1.5px solid rgba(245,197,24,0.38);border-radius:var(--r);padding:18px;text-align:center;margin-bottom:16px;animation:spot 0.4s ease}
+.sp-title{font-family:var(--fd);font-size:20px;font-weight:800;color:var(--ac);margin-bottom:3px}
+.ph-qc{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:18px;margin-bottom:16px}
+.ph-ql{font-size:10px;color:var(--mu);margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em}
+.ph-qt{font-family:var(--fd);font-size:17px;font-weight:700;line-height:1.4}
+
+/* SETUP */
+.setup{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.si-wrap{width:100%;max-width:440px}
+.g-logo{font-family:var(--fd);font-size:clamp(24px,6vw,38px);font-weight:800;line-height:1.1;margin-bottom:6px}
+.g-logo span{color:var(--ac)}
+.err{background:rgba(255,107,107,0.1);border:1px solid rgba(255,107,107,0.3);color:var(--ac2);border-radius:var(--rs);padding:10px 13px;font-size:13px;margin-bottom:12px}
+.warn{background:rgba(245,197,24,0.08);border:1px solid rgba(245,197,24,0.3);color:var(--ac);border-radius:var(--rs);padding:10px 13px;font-size:13px;margin-bottom:12px}
+.ld{min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.sp2{width:34px;height:34px;border:3px solid var(--bd);border-top-color:var(--ac);border-radius:50%;animation:spin 0.8s linear infinite}
+@media(max-width:600px){.tv{padding:12px 10px}.hactions{gap:7px}.btn{padding:10px 14px;font-size:13px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useCallback,useRef} = React;
+const TOTAL = 20;
+const LETTERS = ['A','B','C','D'];
+
+// ── QUESTIONS WITH CHOICES ─────────────────────────────────
+const QS = [
+  {q:"If I suddenly got a free day with no responsibilities, I'd most likely:",c:["Sleep in and binge-watch shows","Go on a spontaneous road trip","Call friends for an adventure","Stay home and cook something new"]},
+  {q:"When I'm feeling down, I'd most likely:",c:["Listen to sad music and cry it out","Go to the gym to sweat it off","Reach out to my closest friend","Treat myself to something nice"]},
+  {q:"If I could only keep one app on my phone forever, I'd choose:",c:["Social media","Music streaming","Camera","Maps"]},
+  {q:"My ideal Friday night looks like:",c:["Clubbing with friends","Cozy movie night at home","Trying a new restaurant","Gaming online till morning"]},
+  {q:"If I could teleport anywhere right now, I'd go to:",c:["A tropical beach","A snowy mountain cabin","A bustling city at night","My childhood home"]},
+  {q:"When I see an old friend after years, I'd most likely:",c:["Hug them tightly","Act super cool and casual","Immediately start catching up","Feel awkward and shy"]},
+  {q:"If I had to live without one for a year — coffee or social media — I'd give up:",c:["Coffee","Social media","Neither, I'd rather suffer","Both"]},
+  {q:"My reaction to getting a surprise party would be:",c:["Over-the-moon excited","Shocked but happy","A bit anxious","Totally overwhelmed"]},
+  {q:"When I'm craving food at midnight, I'd go for:",c:["Instant noodles","Ice cream straight from the tub","Leftover pizza","Something I cook fresh"]},
+  {q:"If I could only eat one cuisine for the rest of my life, I'd pick:",c:["Italian","Indian","Japanese","Mexican"]},
+  {q:"If I won a talent show, my talent would most likely be:",c:["Singing","Dancing","Cooking","Making people laugh"]},
+  {q:"When someone cancels plans last minute, I feel:",c:["Secretly relieved","A little annoyed","Completely fine","Disappointed but understanding"]},
+  {q:"If my house was on fire and I could save only one thing, I'd grab:",c:["My phone and charger","A family photo album","My pet","My laptop"]},
+  {q:"When I'm learning something new, I prefer to:",c:["Learn by watching videos","Read a book or article","Jump in and try it myself","Ask someone to teach me"]},
+  {q:"If I could be famous for one thing, I'd want it to be:",c:["My creativity","My kindness","My sense of humor","My intelligence"]},
+  {q:"My preferred way to travel is:",c:["Solo backpacking","Luxury with friends","Road trips with music","Guided tours"]},
+  {q:"If I had to delete all my photos except one, I'd keep:",c:["A selfie with friends","A travel memory","A family photo","A silly random shot"]},
+  {q:"When I hear gossip about someone I know, I'd most likely:",c:["Listen but not share","Change the topic","Ask for more details","Tell them to stop"]},
+  {q:"If I could wake up with any skill tomorrow, I'd choose:",c:["Playing an instrument","Speaking a new language","Cooking like a chef","Being great at sports"]},
+  {q:"My go-to way to cheer someone up is:",c:["Sending funny memes","Giving them a hug","Taking them out for food","Listening to their problems"]},
+  {q:"If I could relive one day from my past, I'd pick:",c:["My best school memory","A fun trip with friends","A family celebration","A random perfect day"]},
+  {q:"When I'm at a party and don't know anyone, I'd:",c:["Stick to my phone","Try to talk to someone","Leave early","Wait for someone to approach me"]},
+  {q:"If I could swap lives with someone for a day, I'd choose to be:",c:["A famous celebrity","A billionaire","A world traveler","A famous chef"]},
+  {q:"When I'm angry, I most likely:",c:["Stay quiet and walk away","Vent to someone close","Shout and let it out","Eat or shop to calm down"]},
+  {q:"My idea of a perfect first date would be:",c:["Fancy dinner","Coffee and long walk","Adventure activity","Movie and snacks at home"]},
+  {q:"If I had to describe my style in one word, it'd be:",c:["Casual","Trendy","Sporty","Elegant"]},
+  {q:"When I get a compliment, I usually:",c:["Smile and say thank you","Feel shy and awkward","Joke about it","Return a compliment"]},
+  {q:"If I could only watch one genre of movies forever, I'd pick:",c:["Action","Comedy","Romance","Thriller"]},
+  {q:"My preferred way to spend money is on:",c:["Experiences like travel","Gadgets and tech","Clothes and fashion","Food and good meals"]},
+  {q:"If I could change one thing about myself, I'd change my:",c:["Shyness","Laziness","Impatience","Overthinking"]},
+  {q:"If I had to live in one season forever, I'd choose:",c:["Summer","Winter","Spring","Autumn"]},
+  {q:"When I have a big decision to make, I usually:",c:["Follow my gut feeling","Ask friends for advice","Make a pros and cons list","Sleep on it"]},
+  {q:"My favorite way to start the day is:",c:["With coffee and quiet time","Checking my phone","Morning workout","Sleeping in"]},
+  {q:"If I could be any animal for a week, I'd be:",c:["A lion","A dolphin","An eagle","A panda"]},
+  {q:"When I'm in a bad mood, I'd rather:",c:["Be left alone","Have someone cheer me up","Do something productive","Eat my favorite food"]},
+  {q:"If I could master one hobby instantly, I'd choose:",c:["Playing guitar","Photography","Dancing","Painting"]},
+  {q:"My go-to method for dealing with conflict is:",c:["Talk it out calmly","Avoid it completely","Get emotional and honest","Use humor to diffuse it"]},
+  {q:"If I could change how I spend my weekends, I'd:",c:["Go out more","Relax at home more","Travel every weekend","Focus on self-care"]},
+  {q:"When I meet new people, I usually come across as:",c:["Outgoing and fun","Quiet and mysterious","Friendly and warm","A bit sarcastic"]},
+  {q:"If I could relive my teenage years, I'd spend more time:",c:["With family","Exploring new places","Studying harder","Having fun with friends"]},
+];
+
+// ── SUPABASE ───────────────────────────────────────────────
+const getSB = () => {
+  const u=window.SUPABASE_URL,k=window.SUPABASE_ANON_KEY;
+  if(!u||u.includes('YOUR_'))return null;
+  return window.supabase.createClient(u,k);
+};
+
+// ── UTILS ──────────────────────────────────────────────────
+const genCode=()=>Math.random().toString(36).substring(2,6).toUpperCase();
+const ini=n=>n.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+const pickQ=used=>{
+  const avail=QS.filter((_,i)=>!used.includes(i));
+  if(avail.length===0)return{qi:0,...QS[0]};
+  const idx=Math.floor(Math.random()*avail.length);
+  const qi=QS.indexOf(avail[idx]);
+  return{qi,...avail[idx]};
+};
+
+// ── CONFETTI ───────────────────────────────────────────────
+const Confetti=()=>{
+  const cols=['#f5c518','#ff6b6b','#4ecdc4','#ff9a3c','#a78bfa','#fff'];
+  return <div style={{position:'fixed',top:0,left:0,width:'100%',height:'100%',pointerEvents:'none',zIndex:9999,overflow:'hidden'}}>
+    {Array.from({length:60},(_,i)=>(
+      <div key={i} className="cf-p" style={{left:`${Math.random()*100}%`,backgroundColor:cols[i%cols.length],width:8+Math.random()*8,height:8+Math.random()*8,animationDuration:`${2+Math.random()*2}s`,animationDelay:`${Math.random()*1.5}s`}}/>
+    ))}
+  </div>;
+};
+
+// ── DB ─────────────────────────────────────────────────────
+class DB {
+  constructor(sb){this.sb=sb;this._poll=null;}
+  blank(code,hid){
+    return {code,hid,phase:'lobby',sid:null,qi:null,question:null,choices:null,secret:null,players:[],guesses:[],round:0,order:[],used_qi:[],ts:Date.now()};
+  }
+  async create(code,hid){
+    const s=this.blank(code,hid);
+    if(this.sb)await this.sb.from('rooms').upsert({id:code,state:s});
+    else localStorage.setItem('cgame_'+code,JSON.stringify(s));
+    return s;
+  }
+  async get(code){
+    if(this.sb){const{data,error}=await this.sb.from('rooms').select('state').eq('id',code).single();if(error||!data)return null;return data.state;}
+    const r=localStorage.getItem('cgame_'+code);return r?JSON.parse(r):null;
+  }
+  async set(code,u){
+    const c=await this.get(code);if(!c)return null;
+    const n={...c,...u,ts:Date.now()};
+    if(this.sb)await this.sb.from('rooms').update({state:n}).eq('id',code);
+    else localStorage.setItem('cgame_'+code,JSON.stringify(n));
+    return n;
+  }
+  sub(code,cb){
+    if(this.sb){
+      const ch=this.sb.channel('r_'+code).on('postgres_changes',{event:'UPDATE',schema:'public',table:'rooms',filter:`id=eq.${code}`},p=>cb(p.new.state)).subscribe();
+      return()=>this.sb.removeChannel(ch);
+    }
+    this._poll=setInterval(async()=>{const s=await this.get(code);if(s)cb(s);},1000);
+    return()=>clearInterval(this._poll);
+  }
+}
+
+// ── APP ────────────────────────────────────────────────────
+function App(){
+  const [db]=useState(()=>new DB(getSB()));
+  const [screen,setScreen]=useState('home');
+  const [mode,setMode]=useState(null);
+  const [name,setName]=useState('');
+  const [jc,setJc]=useState('');
+  const [rc,setRc]=useState('');
+  const [gs,setGs]=useState(null);
+  const [myId]=useState(()=>'p_'+Math.random().toString(36).slice(2,10));
+  const [err,setErr]=useState('');
+  const [loading,setLoading]=useState(false);
+  const [conf,setConf]=useState(false);
+  const unsubRef=useRef(null);
+
+  const subRoom=useCallback(code=>{
+    if(unsubRef.current)unsubRef.current();
+    unsubRef.current=db.sub(code,state=>{
+      setGs(state);
+      if(state.phase==='reveal'){
+        const g=state.guesses.find(x=>x.pid===myId);
+        if(g&&g.answer===state.secret){setConf(true);setTimeout(()=>setConf(false),3500);}
+      }
+    });
+  },[db,myId]);
+  useEffect(()=>()=>{if(unsubRef.current)unsubRef.current();},[]);
+
+  const createRoom=async()=>{
+    if(!name.trim())return setErr('Enter your name');
+    setLoading(true);setErr('');
+    const code=genCode();
+    try{
+      let s=await db.create(code,myId);
+      s=await db.set(code,{players:[{id:myId,name:name.trim(),score:0}]});
+      setRc(code);setGs(s);setScreen('host');subRoom(code);
+    }catch(e){setErr('Could not create room.');}
+    setLoading(false);
+  };
+  const joinRoom=async()=>{
+    if(!name.trim())return setErr('Enter your name');
+    if(!jc.trim())return setErr('Enter room code');
+    setLoading(true);setErr('');
+    try{
+      const code=jc.trim().toUpperCase();
+      let s=await db.get(code);
+      if(!s)return setErr('Room not found!');
+      if(!s.players.find(p=>p.id===myId))s=await db.set(code,{players:[...s.players,{id:myId,name:name.trim(),score:0}]});
+      setRc(code);setGs(s);setScreen('player');subRoom(code);
+    }catch(e){setErr('Something went wrong.');}
+    setLoading(false);
+  };
+
+  const hSet=async u=>{const s=await db.set(rc,u);setGs(s);return s;};
+  const pSet=async u=>{const s=await db.set(rc,u);setGs(s);return s;};
+
+  if(loading&&!gs)return <div className="ld"><div className="sp2"/><p style={{color:'var(--mu)'}}>Connecting…</p></div>;
+  if(screen==='host'&&gs)return <>{conf&&<Confetti/>}<Host gs={gs} rc={rc} myId={myId} hSet={hSet}/></>;
+  if(screen==='player'&&gs)return <>{conf&&<Confetti/>}<Player gs={gs} rc={rc} myId={myId} myName={name.trim()} pSet={pSet}/></>;
+
+  return (
+    <div className="setup">
+      <div className="si-wrap fu">
+        <div style={{marginBottom:22}}>
+          <div className="g-logo">What Would<br/><span>I Like To Do?</span></div>
+          <p style={{color:'var(--mu)',fontSize:13,marginTop:6}}>The party game where you find out who really knows you.</p>
+        </div>
+        {err&&<div className="err">{err}</div>}
+        <div className="card" style={{marginBottom:14}}>
+          <label style={{fontSize:11,color:'var(--mu)',marginBottom:7,display:'block',fontWeight:700,letterSpacing:'0.05em',textTransform:'uppercase'}}>Your Name</label>
+          <input placeholder="e.g. Stan" value={name} onChange={e=>setName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&(mode==='host'?createRoom():joinRoom())} style={{marginBottom:0}}/>
+        </div>
+        {!mode&&(
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
+            <button className="btn bp blg" style={{flexDirection:'column',gap:4,padding:'17px 12px'}} onClick={()=>setMode('host')}>
+              <span style={{fontSize:24}}>📺</span><span>Host Game</span><span style={{fontSize:11,opacity:0.7,fontWeight:400}}>Open on TV</span>
+            </button>
+            <button className="btn bg blg" style={{flexDirection:'column',gap:4,padding:'17px 12px'}} onClick={()=>setMode('player')}>
+              <span style={{fontSize:24}}>📱</span><span>Join Game</span><span style={{fontSize:11,opacity:0.7,fontWeight:400}}>Use your phone</span>
+            </button>
+          </div>
+        )}
+        {mode==='host'&&<div className="fu">
+          <button className="btn bp bfw blg" onClick={createRoom} disabled={loading}>{loading?'Creating…':'Create Room →'}</button>
+          <button className="btn bg bsm" style={{width:'100%',marginTop:9}} onClick={()=>setMode(null)}>Back</button>
+        </div>}
+        {mode==='player'&&<div className="fu">
+          <div className="card" style={{padding:13,marginBottom:11}}>
+            <label style={{fontSize:11,color:'var(--mu)',marginBottom:7,display:'block',fontWeight:700,letterSpacing:'0.05em',textTransform:'uppercase'}}>Room Code</label>
+            <input placeholder="4-letter code" value={jc} onChange={e=>setJc(e.target.value.toUpperCase())} onKeyDown={e=>e.key==='Enter'&&joinRoom()} style={{fontFamily:'var(--fd)',fontSize:24,letterSpacing:6,textAlign:'center',marginBottom:0}} maxLength={4}/>
+          </div>
+          <button className="btn bp bfw blg" onClick={joinRoom} disabled={loading}>{loading?'Joining…':'Join Room →'}</button>
+          <button className="btn bg bsm" style={{width:'100%',marginTop:9}} onClick={()=>setMode(null)}>Back</button>
+        </div>}
+      </div>
+    </div>
+  );
+}
+
+// ── HOST SCREEN ────────────────────────────────────────────
+function Host({gs,rc,myId,hSet}){
+  const phase=gs.phase;
+  const players=gs.players||[];
+  const guesses=gs.guesses||[];
+  const subj=players.find(p=>p.id===gs.sid)||players[0];
+  // Exclude both the subject AND the host from the "must answer" list
+  const others=players.filter(p=>p.id!==subj?.id&&p.id!==myId);
+  const allIn=others.length>0&&others.every(p=>guesses.find(g=>g.pid===p.id));
+  const usedQi=gs.used_qi||[];
+
+  const reset=async()=>{
+    if(!window.confirm('Reset game? All scores cleared.'))return;
+    await hSet({phase:'lobby',sid:null,qi:null,question:null,choices:null,secret:null,guesses:[],round:0,order:[],used_qi:[],players:players.map(p=>({...p,score:0}))});
+  };
+  const endGame=async()=>{
+    if(!window.confirm('End game now and show final scores?'))return;
+    await hSet({phase:'gameover'});
+  };
+  const startGame=async()=>{
+    const order=players.map(p=>p.id);
+    const qdata=pickQ(usedQi);
+    await hSet({phase:'spotlight',sid:order[0],order,round:0,question:null,choices:null,secret:null,guesses:[],qi:qdata.qi,used_qi:[...usedQi,qdata.qi]});
+  };
+  const goGuessing=async()=>{
+    // Move from spotlight to guessing (question already set)
+    const qdata=pickQ(usedQi);
+    await hSet({phase:'guessing',question:qdata.q,choices:qdata.c,qi:qdata.qi,used_qi:[...usedQi,qdata.qi],guesses:[],secret:null});
+  };
+  const skipQuestion=async()=>{
+    const newUsed=[...usedQi];
+    const qdata=pickQ(newUsed);
+    newUsed.push(qdata.qi);
+    await hSet({question:qdata.q,choices:qdata.c,qi:qdata.qi,used_qi:newUsed,guesses:[],secret:null});
+  };
+  const skipPlayer=async()=>{
+    const order=gs.order||players.map(p=>p.id);
+    const nr=gs.round+1;
+    if(nr>=TOTAL){await hSet({phase:'gameover'});return;}
+    const nextSid=order[nr%order.length];
+    const qdata=pickQ(usedQi);
+    await hSet({phase:'spotlight',sid:nextSid,round:nr,question:null,choices:null,secret:null,guesses:[],qi:qdata.qi,used_qi:[...usedQi,qdata.qi]});
+  };
+  const reveal=async()=>{
+    const np=players.map(p=>{
+      const g=guesses.find(x=>x.pid===p.id);
+      if(!g||p.id===subj?.id)return p;
+      return{...p,score:p.score+(g.answer===gs.secret?1:0)};
+    });
+    await hSet({phase:'reveal',players:np});
+  };
+  const next=async()=>{
+    const order=gs.order||players.map(p=>p.id);
+    const nr=gs.round+1;
+    if(nr>=TOTAL){await hSet({phase:'gameover'});return;}
+    const nextSid=order[nr%order.length];
+    const qdata=pickQ(usedQi);
+    await hSet({phase:'spotlight',sid:nextSid,round:nr,question:null,choices:null,secret:null,guesses:[],qi:qdata.qi,used_qi:[...usedQi,qdata.qi]});
+  };
+  const playAgain=async()=>await hSet({phase:'lobby',sid:null,qi:null,question:null,choices:null,secret:null,guesses:[],round:0,order:[],used_qi:[],players:players.map(p=>({...p,score:0}))});
+
+  const Hdr=({extra})=>(
+    <div className="tv-hd">
+      <div className="logo">What Would <span>I Like To Do?</span></div>
+      <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
+        {extra}
+        <div className="rb"><span style={{fontSize:10,color:'var(--mu)'}}>ROOM</span><span className="code">{rc}</span></div>
+        <button className="btn bg bsm" onClick={endGame} style={{fontSize:11,opacity:0.7}}>⏹ End Game</button>
+        <button className="btn bg bsm" onClick={reset} style={{fontSize:11,opacity:0.55}}>↺ Reset</button>
+      </div>
+    </div>
+  );
+  const RBar=()=>(
+    <div className="rbar">
+      <span style={{fontSize:11,fontWeight:700,color:'var(--mu)',letterSpacing:'0.04em'}}>ROUND {gs.round+1} / {TOTAL}</span>
+      <div className="rdots">{Array.from({length:TOTAL},(_,i)=><div key={i} className={`rd${i<gs.round?' done':i===gs.round?' active':''}`}/>)}</div>
+      <span style={{fontSize:11,color:'var(--mu)',fontWeight:600}}>{subj?.name}'s turn</span>
+    </div>
+  );
+
+  // LOBBY
+  if(phase==='lobby') return (
+    <div className="tv"><Hdr/>
+      <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center'}}>
+        <p style={{color:'var(--mu)',fontSize:13,marginBottom:8}}>Players open this link on their phones:</p>
+        <div style={{background:'var(--sf2)',border:'1px solid var(--bd)',borderRadius:'var(--rs)',padding:'10px 16px',fontFamily:'var(--fd)',fontSize:12,color:'var(--ac)',wordBreak:'break-all',maxWidth:500,marginBottom:12}}>{window.location.href}</div>
+        <p style={{fontSize:12,color:'var(--mu)',marginBottom:22}}>Then enter the room code:</p>
+        <div style={{fontFamily:'var(--fd)',fontSize:80,fontWeight:800,color:'var(--ac)',letterSpacing:18,lineHeight:1,marginBottom:24}}>{rc}</div>
+        <div className="pl-grid">
+          {players.map(p=>(
+            <div key={p.id} className="pt">
+              <div className="pav">{ini(p.name)}</div>
+              <div className="ptn">{p.name}</div>
+            </div>
+          ))}
+        </div>
+        <p style={{color:'var(--mu)',fontSize:12,marginBottom:16}}>{players.length} player{players.length!==1?'s':''} joined</p>
+        <button className="btn bp blg" onClick={startGame} disabled={players.length<2}>Start Game →</button>
+        {players.length<2&&<p style={{color:'var(--mu)',fontSize:12,marginTop:9}}>Need at least 2 players</p>}
+      </div>
+    </div>
+  );
+
+  // SPOTLIGHT
+  if(phase==='spotlight') return (
+    <div className="tv"><Hdr extra={<span className="tag ty">Round {gs.round+1}</span>}/>
+      <RBar/>
+      <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center'}}>
+        <p style={{fontSize:12,color:'var(--mu)',marginBottom:18,textTransform:'uppercase',letterSpacing:'0.06em',fontWeight:700}}>This round is about…</p>
+        <div className="pl-grid" style={{marginBottom:20}}>
+          {players.map(p=>{
+            const isSp=p.id===subj?.id;
+            return <div key={p.id} className={`pt${isSp?' sp':''}`}>
+              {isSp&&<div className="crown">👑</div>}
+              <div className={`pav${isSp?' sp':''}`}>{ini(p.name)}</div>
+              <div className="ptn">{p.name}</div>
+              <div className="pts">{p.score} pts</div>
+            </div>;
+          })}
+        </div>
+        <div style={{fontFamily:'var(--fd)',fontSize:'clamp(28px,5vw,52px)',fontWeight:800,color:'var(--ac)',marginBottom:8,animation:'pop 0.5s ease'}}>{subj?.name}!</div>
+        <p style={{color:'var(--mu)',fontSize:15,marginBottom:26}}>Everyone will guess what <strong style={{color:'var(--tx)'}}>{subj?.name}</strong> would choose</p>
+        <div style={{display:'flex',gap:10,flexWrap:'wrap',justifyContent:'center'}}>
+          <button className="btn bp blg" onClick={goGuessing}>See the Question →</button>
+          <button className="btn bg" onClick={skipPlayer}>⏭ Skip Player</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  // GUESSING
+  if(phase==='guessing') return (
+    <div className="tv"><Hdr extra={<span className="tag ty">Round {gs.round+1}</span>}/>
+      <RBar/>
+      <div className="qbanner">
+        <div className="abl">What would {subj?.name} choose?</div>
+        <div className="qbtext">{gs.question}</div>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))',gap:10,marginBottom:16}}>
+        {(gs.choices||[]).map((c,i)=>(
+          <div key={i} style={{background:'var(--sf)',border:'1px solid var(--bd)',borderRadius:'var(--rs)',padding:'13px 16px',display:'flex',alignItems:'center',gap:10}}>
+            <span style={{fontFamily:'var(--fd)',fontWeight:800,fontSize:18,color:'var(--ac)',minWidth:24}}>{LETTERS[i]}</span>
+            <span style={{fontSize:14}}>{c}</span>
+          </div>
+        ))}
+      </div>
+      <p style={{fontSize:12,color:'var(--mu)',marginBottom:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.04em'}}>Players answering on their phones:</p>
+      <div className="chips">
+        {others.map(p=>{
+          const done=!!guesses.find(g=>g.pid===p.id);
+          return <div key={p.id} className="chip"><div className={`dot${done?' dok':' dw'}`}/>{p.name}{done?' ✓':'…'}</div>;
+        })}
+      </div>
+      {allIn&&(
+        <div style={{textAlign:'center',marginBottom:12}}>
+          <p style={{color:'var(--ac3)',fontSize:13,marginBottom:10}}>✅ Everyone guessed! Now {subj?.name} picks on their phone…</p>
+        </div>
+      )}
+      {!allIn&&<p className="pu" style={{fontSize:12,color:'var(--mu)',textAlign:'center',marginBottom:12}}>Waiting for everyone to pick on their phones…</p>}
+      <div className="hactions">
+        <button className="btn bg bsm" onClick={skipQuestion}>⏭ Skip Question</button>
+        <button className="btn bg bsm" onClick={skipPlayer}>⏭ Skip Player</button>
+        {allIn&&<button className="btn bs blg" onClick={reveal} style={{marginLeft:'auto'}}>Reveal Answers 🎉</button>}
+        {!allIn&&<button className="btn bg bsm" onClick={reveal} style={{marginLeft:'auto',opacity:0.45,fontSize:11}}>Force Reveal</button>}
+      </div>
+    </div>
+  );
+
+  // REVEAL
+  if(phase==='reveal'){
+    const choices=gs.choices||[];
+    const subjectPick=gs.secret;
+    const counts=choices.map((_,i)=>{
+      const letter=LETTERS[i];
+      const guessers=guesses.filter(g=>g.answer===letter&&g.pid!==subj?.id);
+      return{letter,text:choices[i],guessers};
+    });
+    return (
+      <div className="tv"><Hdr extra={<span className="tag tt">Reveal</span>}/>
+        <RBar/>
+        <div className="qbanner" style={{marginBottom:14}}>
+          <div className="abl">What would {subj?.name} choose?</div>
+          <div className="qbtext">{gs.question}</div>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))',gap:12,marginBottom:16}}>
+          {counts.map((c,i)=>{
+            const isAnswer=c.letter===subjectPick;
+            const hasWrong=!isAnswer&&c.guessers.length>0;
+            return (
+              <div key={i} style={{
+                borderRadius:'var(--r)',padding:'16px 20px',
+                border:isAnswer?'2px solid #4ecdc4':hasWrong?'2px solid #ff6b6b':'1px solid rgba(255,255,255,0.05)',
+                background:isAnswer?'rgba(78,205,196,0.12)':hasWrong?'rgba(255,107,107,0.08)':'rgba(255,255,255,0.02)',
+                opacity:(!isAnswer&&c.guessers.length===0)?0.3:1,
+                animation:'fadeUp 0.35s ease forwards',
+                animationDelay:`${i*0.09}s`,
+              }}>
+                <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:c.guessers.length>0||isAnswer?8:0}}>
+                  <span style={{fontFamily:'var(--fd)',fontWeight:800,fontSize:20,color:isAnswer?'#4ecdc4':hasWrong?'#ff6b6b':'var(--mu)',minWidth:26}}>{c.letter}</span>
+                  <span style={{fontSize:15,fontWeight:500,flex:1,color:isAnswer?'#f0f0f0':hasWrong?'#f0f0f0':'var(--mu)'}}>{c.text}</span>
+                  {isAnswer&&<span style={{fontSize:20}}>✅</span>}
+                  {hasWrong&&<span style={{fontSize:20}}>❌</span>}
+                </div>
+                {isAnswer&&(
+                  <div style={{paddingLeft:36}}>
+                    <div style={{fontSize:12,fontWeight:700,color:'#4ecdc4',marginBottom:3}}>👑 {subj?.name}'s answer</div>
+                    {c.guessers.length>0&&<div style={{fontSize:12,color:'#4ecdc4',fontWeight:600}}>✓ Got it right: {c.guessers.map(g=>g.pname).join(', ')}</div>}
+                    {c.guessers.length===0&&<div style={{fontSize:12,color:'rgba(78,205,196,0.5)'}}>Nobody guessed this!</div>}
+                  </div>
+                )}
+                {!isAnswer&&c.guessers.length>0&&(
+                  <div style={{paddingLeft:36,fontSize:12,color:'#ff6b6b',fontWeight:600}}>✗ Wrong: {c.guessers.map(g=>g.pname).join(', ')}</div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <div style={{textAlign:'center',marginTop:8}}>
+          <button className="btn bp blg" onClick={next}>{gs.round+1>=TOTAL?'See Final Scores 🏆':'Next Round →'}</button>
+        </div>
+      </div>
+    );
+  }
+
+  // GAME OVER
+  if(phase==='gameover'){
+    const sorted=[...players].sort((a,b)=>b.score-a.score);
+    return (
+      <div className="tv" style={{alignItems:'center'}}>
+        <Confetti/><Hdr/>
+        <div style={{maxWidth:560,width:'100%',marginTop:14}}>
+          <div style={{textAlign:'center',marginBottom:26}}>
+            <div style={{fontSize:48}}>🏆</div>
+            <div style={{fontFamily:'var(--fd)',fontSize:36,fontWeight:800,marginBottom:4}}>Final <span style={{color:'var(--ac)'}}>Scores</span></div>
+            <p style={{color:'var(--mu)',fontSize:12}}>{gs.round} rounds played</p>
+          </div>
+          {sorted.map((p,i)=>(
+            <div key={p.id} className="sr" style={{animationDelay:`${i*0.1}s`}}>
+              <div className={`srk${i===0?' r1':i===1?' r2':i===2?' r3':''}`}>{i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`}</div>
+              <div className="srn">{p.name}</div>
+              <div className="srp">{p.score} pts</div>
+            </div>
+          ))}
+          <div style={{display:'flex',gap:10,justifyContent:'center',marginTop:22}}>
+            <button className="btn bp blg" onClick={playAgain}>Play Again 🔄</button>
+            <button className="btn bg blg" onClick={reset}>New Game</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return <div className="ld"><div className="sp2"/></div>;
+}
+
+// ── PLAYER SCREEN ──────────────────────────────────────────
+function Player({gs,rc,myId,myName,pSet}){
+  const [sel,setSel]=useState(null);
+  const [sent,setSent]=useState(false);
+  const [secSel,setSecSel]=useState(null);
+  const [secSent,setSecSent]=useState(false);
+  const phase=gs.phase;
+  const players=gs.players||[];
+  const guesses=gs.guesses||[];
+  const subj=players.find(p=>p.id===gs.sid)||players[0];
+  const isSub=subj?.id===myId;
+  const myP=players.find(p=>p.id===myId);
+  const myG=guesses.find(g=>g.pid===myId);
+
+  useEffect(()=>{setSel(null);setSent(false);setSecSel(null);setSecSent(false);},[gs.round,gs.sid,gs.question]);
+
+  const submitGuess=async()=>{
+    if(!sel)return;
+    await pSet({guesses:[...guesses.filter(g=>g.pid!==myId),{pid:myId,pname:myName,answer:sel}]});
+    setSent(true);
+  };
+  const submitSecret=async()=>{
+    if(!secSel)return;
+    await pSet({secret:secSel,phase:'guessing'});
+    setSecSent(true);
+  };
+
+  const av=ini(myName||'Me');
+  const Hdr=()=>(
+    <div className="ph-hd">
+      <div className="ph-av">{av}</div>
+      <div><div className="ph-nm">{myName}</div><div className="ph-rm">Room: {rc} · Round {gs.round+1}/{TOTAL}</div></div>
+    </div>
+  );
+
+  if(phase==='lobby') return (
+    <div className="ph"><Hdr/>
+      <div className="sb sw">⏳ Waiting for host to start…</div>
+      <div style={{textAlign:'center',paddingTop:16}}>
+        <p style={{color:'var(--mu)',fontSize:12,marginBottom:12}}>{players.length} player{players.length!==1?'s':''} in room</p>
+        <div className="chips" style={{justifyContent:'center'}}>
+          {players.map(p=><div key={p.id} className="chip"><div className="dot dok"/>{p.name}{p.id===myId?' (you)':''}</div>)}
+        </div>
+      </div>
+    </div>
+  );
+
+  if(phase==='spotlight') return (
+    <div className="ph"><Hdr/>
+      {isSub?(
+        <div className="sp-banner">
+          <div style={{fontSize:28,marginBottom:3}}>👑</div>
+          <div className="sp-title">It's your turn!</div>
+          <p style={{fontSize:12,color:'var(--mu)'}}>Everyone will guess what you'd choose</p>
+        </div>
+      ):(
+        <div className="sb sw">👀 This round is about <strong style={{color:'var(--ac)'}}>{subj?.name}</strong></div>
+      )}
+      <div className="pl-grid" style={{justifyContent:'center'}}>
+        {players.map(p=>{
+          const isSp=p.id===subj?.id;
+          return <div key={p.id} className={`pt${isSp?' sp':''}`} style={{minWidth:85}}>
+            {isSp&&<div className="crown">👑</div>}
+            <div className={`pav${isSp?' sp':''}`}>{ini(p.name)}</div>
+            <div className="ptn" style={{fontSize:12}}>{p.name}</div>
+            <div className="pts">{p.score} pts</div>
+          </div>;
+        })}
+      </div>
+    </div>
+  );
+
+  // Subject sees question and picks THEIR answer (secret, on phone)
+  if(phase==='guessing'&&isSub) return (
+    <div className="ph"><Hdr/>
+      {!secSent?(
+        <>
+          <div className="sb sw" style={{marginBottom:12}}>🔒 Pick your answer — others can't see this yet!</div>
+          <div className="ph-qc">
+            <div className="ph-ql">What would you choose?</div>
+            <div className="ph-qt">{gs.question}</div>
+          </div>
+          <div style={{display:'flex',flexDirection:'column',gap:9}}>
+            {(gs.choices||[]).map((c,i)=>(
+              <button key={i} className={`choice${secSel===LETTERS[i]?' sel':''}`} onClick={()=>setSecSel(LETTERS[i])}>
+                <span className="choice-letter">{LETTERS[i]}</span>{c}
+              </button>
+            ))}
+          </div>
+          <button className="btn bp bfw blg" style={{marginTop:14}} onClick={submitSecret} disabled={!secSel}>Lock My Answer 🔒</button>
+        </>
+      ):(
+        <div className="sb so">🔒 Locked! Watch everyone guess on the TV screen.</div>
+      )}
+    </div>
+  );
+
+  // Others guess
+  if(phase==='guessing'&&!isSub) return (
+    <div className="ph"><Hdr/>
+      <div className="ph-qc">
+        <div className="ph-ql">What would {subj?.name} choose?</div>
+        <div className="ph-qt">{gs.question}</div>
+      </div>
+      {!sent?(
+        <>
+          <div style={{display:'flex',flexDirection:'column',gap:9}}>
+            {(gs.choices||[]).map((c,i)=>(
+              <button key={i} className={`choice${sel===LETTERS[i]?' sel':''}`} onClick={()=>setSel(LETTERS[i])}>
+                <span className="choice-letter">{LETTERS[i]}</span>{c}
+              </button>
+            ))}
+          </div>
+          <button className="btn bp bfw blg" style={{marginTop:14}} onClick={submitGuess} disabled={!sel}>Submit My Guess →</button>
+        </>
+      ):(
+        <div className="sb so">✅ Submitted! Waiting for everyone else…</div>
+      )}
+    </div>
+  );
+
+  if(phase==='reveal'){
+    const ok=myG&&myG.answer===gs.secret;
+    const myChoice=gs.choices&&myG?gs.choices[LETTERS.indexOf(myG.answer)]:'';
+    const realChoice=gs.choices&&gs.secret?gs.choices[LETTERS.indexOf(gs.secret)]:'';
+    return (
+      <div className="ph"><Hdr/>
+        {!isSub&&(
+          <div className="sb" style={{background:ok?'rgba(78,205,196,0.1)':'rgba(255,107,107,0.07)',color:ok?'var(--ac3)':'var(--ac2)',border:`1px solid ${ok?'rgba(78,205,196,0.3)':'rgba(255,107,107,0.25)'}`}}>
+            {ok?'🎉 You got it right! +1 point':'😅 Not this time!'}
+          </div>
+        )}
+        <div style={{background:'var(--sf)',border:'1px solid var(--bd)',borderRadius:'var(--r)',padding:15,marginBottom:11}}>
+          <p style={{fontSize:10,color:'var(--mu)',marginBottom:5,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.04em'}}>{subj?.name}'s Real Answer</p>
+          <p style={{fontFamily:'var(--fd)',fontSize:14,fontWeight:700,color:'var(--ac)'}}><span style={{fontSize:20,marginRight:8}}>{gs.secret}</span>{realChoice}</p>
+        </div>
+        {myG&&!isSub&&(
+          <div style={{background:'var(--sf)',border:'1px solid var(--bd)',borderRadius:'var(--r)',padding:15,marginBottom:11}}>
+            <p style={{fontSize:10,color:'var(--mu)',marginBottom:5,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.04em'}}>Your Guess</p>
+            <p style={{fontFamily:'var(--fd)',fontSize:14,fontWeight:700}}><span style={{fontSize:20,marginRight:8}}>{myG.answer}</span>{myChoice}</p>
+          </div>
+        )}
+        <div style={{background:'var(--sf)',border:'1px solid var(--bd)',borderRadius:'var(--r)',padding:15}}>
+          <p style={{fontSize:10,color:'var(--mu)',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.04em'}}>Your Score</p>
+          <p style={{fontFamily:'var(--fd)',fontSize:32,fontWeight:800,color:'var(--ac)'}}>{myP?.score||0} pts</p>
+        </div>
+        <div className="sb sw" style={{marginTop:12}}>Waiting for host to continue…</div>
+      </div>
+    );
+  }
+
+  if(phase==='gameover'){
+    const sorted=[...players].sort((a,b)=>b.score-a.score);
+    const rank=sorted.findIndex(p=>p.id===myId)+1;
+    return (
+      <div className="ph"><Hdr/>
+        <div style={{textAlign:'center',padding:'16px 0'}}>
+          <div style={{fontSize:40}}>🏁</div>
+          <div style={{fontFamily:'var(--fd)',fontSize:24,fontWeight:800,margin:'8px 0'}}>Game Over!</div>
+          <p style={{color:'var(--mu)',marginBottom:16,fontSize:13}}>You finished #{rank}</p>
+        </div>
+        {sorted.map((p,i)=>(
+          <div key={p.id} className="sr" style={{background:p.id===myId?'rgba(245,197,24,0.06)':undefined,borderColor:p.id===myId?'rgba(245,197,24,0.3)':undefined}}>
+            <div className={`srk${i===0?' r1':i===1?' r2':i===2?' r3':''}`}>{i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`}</div>
+            <div className="srn">{p.name}{p.id===myId?' (you)':''}</div>
+            <div className="srp">{p.score} pts</div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return <div className="ph"><Hdr/><div className="sb sw">Waiting…</div></div>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
